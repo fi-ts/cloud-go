@@ -14,6 +14,7 @@ import (
 	"github.com/go-openapi/runtime"
 	cr "github.com/go-openapi/runtime/client"
 	"github.com/go-openapi/strfmt"
+	"github.com/go-openapi/swag"
 )
 
 // NewListVolumesParams creates a new ListVolumesParams object,
@@ -60,6 +61,13 @@ ListVolumesParams contains all the parameters to send to the API endpoint
 	Typically these are written to a http.Request.
 */
 type ListVolumesParams struct {
+
+	/* IncludeEfficiency.
+
+	   requests the volume efficiency statistics, which makes the request considerably slower, only returned to provider tenants
+	*/
+	IncludeEfficiency *bool
+
 	timeout    time.Duration
 	Context    context.Context
 	HTTPClient *http.Client
@@ -77,7 +85,18 @@ func (o *ListVolumesParams) WithDefaults() *ListVolumesParams {
 //
 // All values with no default are reset to their zero value.
 func (o *ListVolumesParams) SetDefaults() {
-	// no default values defined for this parameter
+	var (
+		includeEfficiencyDefault = bool(false)
+	)
+
+	val := ListVolumesParams{
+		IncludeEfficiency: &includeEfficiencyDefault,
+	}
+
+	val.timeout = o.timeout
+	val.Context = o.Context
+	val.HTTPClient = o.HTTPClient
+	*o = val
 }
 
 // WithTimeout adds the timeout to the list volumes params
@@ -113,6 +132,17 @@ func (o *ListVolumesParams) SetHTTPClient(client *http.Client) {
 	o.HTTPClient = client
 }
 
+// WithIncludeEfficiency adds the includeEfficiency to the list volumes params
+func (o *ListVolumesParams) WithIncludeEfficiency(includeEfficiency *bool) *ListVolumesParams {
+	o.SetIncludeEfficiency(includeEfficiency)
+	return o
+}
+
+// SetIncludeEfficiency adds the includeEfficiency to the list volumes params
+func (o *ListVolumesParams) SetIncludeEfficiency(includeEfficiency *bool) {
+	o.IncludeEfficiency = includeEfficiency
+}
+
 // WriteToRequest writes these params to a swagger request
 func (o *ListVolumesParams) WriteToRequest(r runtime.ClientRequest, reg strfmt.Registry) error {
 
@@ -120,6 +150,23 @@ func (o *ListVolumesParams) WriteToRequest(r runtime.ClientRequest, reg strfmt.R
 		return err
 	}
 	var res []error
+
+	if o.IncludeEfficiency != nil {
+
+		// query param include-efficiency
+		var qrIncludeEfficiency bool
+
+		if o.IncludeEfficiency != nil {
+			qrIncludeEfficiency = *o.IncludeEfficiency
+		}
+		qIncludeEfficiency := swag.FormatBool(qrIncludeEfficiency)
+		if qIncludeEfficiency != "" {
+
+			if err := r.SetQueryParam("include-efficiency", qIncludeEfficiency); err != nil {
+				return err
+			}
+		}
+	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
