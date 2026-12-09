@@ -19,6 +19,9 @@ import (
 // swagger:model v1.VolumeFindRequest
 type V1VolumeFindRequest struct {
 
+	// include efficiency
+	IncludeEfficiency bool `json:"IncludeEfficiency,omitempty"`
+
 	// partition ID
 	// Required: true
 	PartitionID *string `json:"PartitionID"`
